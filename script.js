@@ -28,7 +28,7 @@ async function categoryNav(url) {
     container.style.gridTemplateColumns = "repeat(4, 1fr)";
     data.articles.forEach((e, i) => {
         let item = document.createElement("span")
-        item.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded bg-gray-50";
+        item.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded-lg  hover:bg-gray-100";
         if (i === 0) {
             item.style.gridColumn = "span 2";
             item.style.gridRow = "span 2";
@@ -77,7 +77,7 @@ nav.addEventListener("click", async (e) => {
                 data = await (await fetch(`https://news-api-fs.vercel.app/api/categories/${e.target.dataset.id}`)).json();
                 data.articles.forEach((e, i) => {
                     let item = document.createElement("span")
-                    item.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded bg-gray-50";
+                    item.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded-lg  hover:bg-gray-100";
                     if (i === 0) {
                         item.style.gridColumn = "span 2";
                         item.style.gridRow = "span 2";
@@ -95,7 +95,7 @@ nav.addEventListener("click", async (e) => {
                 data = await (await fetch(`https://news-api-fs.vercel.app/api/categories/${e.target.dataset.id}`)).json();
                 data.articles.forEach(e => {
                     let item = document.createElement("span")
-                    item.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded bg-gray-50";
+                    item.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded-lg  hover:bg-gray-100";
                     item.dataset.id = `${e.id}`;
                     item.innerHTML = `<img src="${e.image.srcset[0].url}" alt="${e.image.alt}" class="aspect-video">
                 <p class="cursor-pointer">${e.title}</p>
@@ -111,32 +111,48 @@ nav.addEventListener("click", async (e) => {
 
 //  Detail news functionality
 let newsDetails = async (e) => {
-    alert("sdf")
     try {
+        container.innerHTML = "";
+        container.style.gridTemplateColumns = "7fr 3fr";
         let data = await (await fetch(`https://news-api-fs.vercel.app/api/news/${e}`)).json();
-        console.log(data)
+            let section = document.createElement("section");
+            section.className = "";
+
+            let title = document.createElement("h1");
+            title.className = "text-5xl font-bold";
+            title.innerText = `${data.article.title}`;
+            section.appendChild(title);
+
+            let imgSerial = Math.ceil(data.article.content.length / data.article.images.length);
+            let imgIncrement = Math.ceil(data.article.content.length / data.article.images.length);
+            let imgCount = 0;
+
+            data.article.content.forEach((e, i) => {
+                if (i == imgSerial || i == 0) {
+                    let img = document.createElement("img");
+                    img.src = `${data.article.images[imgCount].url}`;
+                    img.className = "mx-auto mb-4 mt-8";
+                    img.alt = `${data.article.images[imgCount].caption}`;
+                    section.appendChild(img);
+                    imgCount++;
+                    if (i == 0) imgSerial = 0;
+                    imgSerial += imgIncrement;
+                }
+            let txt = document.createElement("p");
+            txt.className = "text-rose-950 text-lg flex flex-col item-center justify-between p-3 rounded-lg  hover:bg-gray-100";
+            txt.innerText = `${e}`
+            section.appendChild(txt)
+        })
+        container.appendChild(section)
+        console.log(data.article.content.length)
+        console.log(data.article.images.length)
     } catch (err) {
         console.error(err)
     }
 }
 
 container.addEventListener("click", (e) => {
-  const target = e.target.closest("span, li");
-  if (!target) return; // clicked outside span/li
-
-  newsDetails(target.dataset.id);
+    const target = e.target.closest("span, li");
+    if (!target) return;
+    newsDetails(target.dataset.id);
 });
-
-// paragraphs.map((text, i) => {
-//   const p = document.createElement("p");
-//   p.textContent = text;
-//   container.appendChild(p);
-
-//   // Insert image after every 7th paragraph
-//   if ((i + 1) % 7 === 0) {
-//     const img = document.createElement("img");
-//     img.src = "https://via.placeholder.com/400x200";
-//     img.alt = "news image";
-//     container.appendChild(img);
-//   }
-// });
